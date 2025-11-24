@@ -1,0 +1,11 @@
+1. If songs.db contains the top 100 songs of one listener from 2018, how would you characterize their audio aura?
+
+SELECT AVG(danceability), AVG(energy), AVG(valence) FROM songs;
+This listener's audio aura would be characterized by high energy and moderate danceability with positive emotional tones. The 2018 charts featured upbeat pop and hip-hop tracks, so the energy values would likely be high (probably around 0.7-0.8), danceability would be moderate to high, and valence (positive emotional tone) would be above average given the popularity of uplifting, major-key songs.
+
+2. Hypothesize about why the way you've calculated this aura might not be very representative of the listener. What better ways of calculating this aura would you propose?
+Why it's not representative:
+Equal weighting problem: We're treating Drake's "God's Plan" (which the listener might have played 100 times) the same as a song they only played once
+No temporal context: A song listened to during workouts vs. before bed carries different emotional significance
+Missing behavioral data: We don't know which songs were skipped, repeated, or saved to playlists
+Global vs personal taste: These are the most-streamed songs overall, not necessarily this specific listener's favorites

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Reservation Confirmation - Jules Nails{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow border-success">
+            <div class="card-header bg-success text-white text-center">
+                <h3 class="mb-0"><i class="fas fa-check-circle me-2"></i>Reservation Confirmed!</h3>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <i class="fas fa-calendar-check fa-4x text-success mb-3"></i>
+                    <h4>Thank you for your reservation!</h4>
+                    <p class="text-muted">Your reservation details are below.</p>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Customer Information</h5>
+                        <p><strong>Name:</strong> {{ booking.customer_name }}</p>
+                        <p><strong>Email:</strong> {{ booking.customer_email }}</p>
+                        <p><strong>Phone:</strong> {{ booking.customer_phone }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Reservation Details</h5>
+                        <p><strong>Service:</strong> {{ booking.service_name }}</p>
+                        <p><strong>Date:</strong> {{ booking.date }}</p>
+                        <p><strong>Time:</strong> {{ booking.time }}</p>
+                        <p><strong>Duration:</strong> {{ booking.duration }} minutes</p>
+                        <p><strong>Price:</strong> €{{ "%.2f"|format(booking.price) }}</p>
+                    </div>
+                </div>
+
+                <div class="alert alert-info mt-4">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Important:</strong> Please arrive 5 minutes before your appointment time.
+                    Contact us for any changes or cancellations.
+                </div>
+
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('index') }}" class="btn btn-primary me-2">Home</a>
+                    <a href="{{ url_for('book') }}" class="btn btn-outline-primary">New Reservation</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}Appointment Booking - Jules Nails{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h3 class="card-title mb-0">
+                    <i class="fas fa-calendar-plus me-2"></i>Appointment Booking
+                </h3>
+            </div>
+            <div class="card-body">
+                {% if services %}
+                <form id="bookingForm" method="POST" novalidate>
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary mb-3">
+                                <i class="fas fa-user me-2"></i>Personal Data
+                            </h5>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">Full Name *</label>
+                            <input type="text" class="form-control" id="name" name="name"
+                                   value="{{ form_data.name if form_data else '' }}" required>
+                            <div class="invalid-feedback">Please enter your full name.</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="email" name="email"
+                                   value="{{ form_data.email if form_data else '' }}" required>
+                            <div class="invalid-feedback">Please enter a valid email address.</div>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label for="phone" class="form-label">Phone Number *</label>
+                            <input type="tel" class="form-control" id="phone" name="phone"
+                                   value="{{ form_data.phone if form_data else '' }}" required>
+                            <div class="invalid-feedback">Please enter your phone number.</div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary mb-3">
+                                <i class="fas fa-spa me-2"></i>Service Selection
+                            </h5>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label for="service" class="form-label">Service *</label>
+                            <select class="form-select" id="service" name="service" required>
+                                <option value="">Choose service...</option>
+                                {% for service in services %}
+                                <option value="{{ service.id }}"
+                                        data-duration="{{ service.duration }}"
+                                        {% if form_data and form_data.service == service.id|string %}selected{% endif %}>
+                                    {{ service.name }} ({{ service.duration }} min) - €{{ "%.2f"|format(service.price) }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="invalid-feedback">Please choose a service.</div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary mb-3">
+                                <i class="fas fa-clock me-2"></i>Choose Date and Time
+                            </h5>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="date" class="form-label">Date *</label>
+                            <select class="form-select" id="date" name="date" required>
+                                <option value="">Choose date...</option>
+                                {% for date in available_dates %}
+                                <option value="{{ date }}"
+                                        {% if form_data and form_data.date == date %}selected{% endif %}>
+                                    {{ date }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="invalid-feedback">Please choose a date.</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="time" class="form-label">Time *</label>
+                            <select class="form-select" id="time" name="time" required disabled>
+                                <option value="">Choose time...</option>
+                            </select>
+                            <div class="invalid-feedback">Please choose a time.</div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info" id="timeInfo" style="display: none;">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <span id="timeInfoText">Available appointments will be displayed after selecting a date.</span>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-check me-2"></i>Confirm Reservation
+                        </button>
+                    </div>
+                </form>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                    <h4 class="text-muted">No services currently available</h4>
+                    <p class="text-muted">Please try again later or contact us directly.</p>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-primary">Back to Home</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const dateSelect = document.getElementById('date');
+    const timeSelect = document.getElementById('time');
+    const timeInfo = document.getElementById('timeInfo');
+    const timeInfoText = document.getElementById('timeInfoText');
+
+    if (dateSelect) {
+        dateSelect.addEventListener('change', function() {
+            const selectedDate = this.value;
+
+            if (selectedDate) {
+                timeInfo.style.display = 'block';
+                timeInfoText.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Loading available times...';
+                timeSelect.disabled = true;
+                timeSelect.innerHTML = '<option value="">Loading...</option>';
+
+                fetch(`/api/available-times/${selectedDate}`)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        timeSelect.innerHTML = '<option value="">Choose time...</option>';
+
+                        if (data.available_times && data.available_times.length > 0) {
+                            data.available_times.forEach(time => {
+                                const option = document.createElement('option');
+                                option.value = time;
+                                option.textContent = time;
+                                timeSelect.appendChild(option);
+                            });
+                            timeSelect.disabled = false;
+                            timeInfoText.innerHTML = `<i class="fas fa-check-circle me-2"></i>${data.available_times.length} available time slots`;
+                        } else {
+                            timeInfoText.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>No available times for selected date';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        timeInfoText.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>Error loading available times';
+                        timeSelect.innerHTML = '<option value="">Error</option>';
+                    });
+            } else {
+                timeInfo.style.display = 'none';
+                timeSelect.disabled = true;
+                timeSelect.innerHTML = '<option value="">Choose time...</option>';
+            }
+        });
+    }
+
+    const form = document.getElementById('bookingForm');
+    if (form) {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        });
+    }
+
+    const phoneInput = document.getElementById('phone');
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            let formattedValue = '';
+
+            if (value.length > 0) {
+                formattedValue = value.substring(0, 3);
+            }
+            if (value.length > 3) {
+                formattedValue += ' ' + value.substring(3, 6);
+            }
+            if (value.length > 6) {
+                formattedValue += ' ' + value.substring(6, 9);
+            }
+
+            e.target.value = formattedValue;
+        });
+    }
+});
+</script>
+{% endblock %}

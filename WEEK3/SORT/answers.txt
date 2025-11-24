@@ -1,0 +1,14 @@
+sort1 uses: bubble sort
+
+How do you know?:
+It shows the characteristic bubble sort pattern - excellent with sorted data but poor with reversed data.
+
+sort2 uses: merge sort
+
+How do you know?:
+It maintains consistent O(n log n) performance across all input types and scales well.
+
+sort3 uses: selection sort
+
+How do you know?:
+It shows consistent O(n²) performance with no variation based on input order.

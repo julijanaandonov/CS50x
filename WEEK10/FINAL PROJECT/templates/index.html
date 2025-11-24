@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Jules Nails{% endblock %}
+
+{% block content %}
+<div class="hero-section text-center py-5 mb-5 bg-light rounded">
+    <div class="container">
+        <h1 class="display-4 mb-4 text-primary">Welcome to Jules Nails</h1>
+        <p class="lead mb-4">Professional nail care services in a relaxing environment</p>
+        <a href="{{ url_for('book') }}" class="btn btn-primary btn-lg me-3">
+            <i class="fas fa-calendar-plus me-2"></i>Book Appointment
+        </a>
+        <a href="{{ url_for('services') }}" class="btn btn-outline-primary btn-lg">
+            <i class="fas fa-spa me-2"></i>Our Services
+        </a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">Our Services</h2>
+            {% if services %}
+            <div class="row">
+                {% for service in services %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body text-center">
+                            <i class="fas fa-hand-sparkles fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">{{ service.name }}</h5>
+                            <p class="card-text text-muted">{{ service.description }}</p>
+                            <div class="mt-auto">
+                                <span class="badge bg-primary">{{ service.duration }} min</span>
+                                <span class="fw-bold text-dark ms-2">€{{ "%.2f"|format(service.price) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="text-center mt-3">
+                <a href="{{ url_for('services') }}" class="btn btn-outline-primary">All Services</a>
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                <p class="text-muted">Currently no services available.</p>
+                <a href="{{ url_for('admin_login') }}" class="btn btn-outline-warning">Admin Login</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <h2 class="text-center mb-4">Why Choose Us?</h2>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="text-center">
+                        <i class="fas fa-gem fa-2x text-primary mb-3"></i>
+                        <h4>Quality</h4>
+                        <p class="text-muted">We use only the best products and materials</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="text-center">
+                        <i class="fas fa-clock fa-2x text-primary mb-3"></i>
+                        <h4>Quick Appointments</h4>
+                        <p class="text-muted">Easy online booking in just a few clicks</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="text-center">
+                        <i class="fas fa-star fa-2x text-primary mb-3"></i>
+                        <h4>Expertise</h4>
+                        <p class="text-muted">Experienced technicians with years of experience</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

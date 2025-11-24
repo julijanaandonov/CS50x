@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error - Jules Nails{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <i class="fas fa-server fa-5x text-danger mb-4"></i>
+    <h1>500 - Server Error</h1>
+    <p class="lead">There was a server error. Please try again later.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Back to Home</a>
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+    <head>
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&display=swap" rel="stylesheet">
+        <link href="styles.css" rel="stylesheet">
+        <title>Trivia!</title>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                // Multiple choice
+                document.querySelectorAll('.multiple-choice button').forEach(button => {
+                    button.addEventListener('click', function() {
+                        // Reset all buttons
+                        document.querySelectorAll('.multiple-choice button').forEach(btn => {
+                            btn.style.backgroundColor = '#d9edff';
+                        });
+
+                        // Check if correct (only btn5 is correct)
+                        const isCorrect = this.classList.contains('btn5');
+
+                        // Color the button
+                        this.style.backgroundColor = isCorrect ? '#90EE90' : '#FFB6C1';
+
+                        // Show result message
+                        const message = document.getElementById('result-message') || document.createElement('p');
+                        message.id = 'result-message';
+                        message.textContent = isCorrect ? 'Correct!' : 'Incorrect';
+                        message.style.color = isCorrect ? 'green' : 'red';
+
+                        document.querySelector('.multiple-choice').appendChild(message);
+                    });
+                });
+
+                // Free response
+                const freeResponseBtn = document.querySelector('.free-response-btn');
+                const freeResponseInput = document.querySelector('.free-response input');
+
+                freeResponseBtn.addEventListener('click', checkFreeResponse);
+                freeResponseInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') checkFreeResponse();
+                });
+
+                function checkFreeResponse() {
+                    const isCorrect = freeResponseInput.value.trim().toLowerCase() === 'switzerland';
+
+                    freeResponseInput.style.backgroundColor = isCorrect ? '#90EE90' : '#FFB6C1';
+
+                    const message = document.getElementById('free-response-result') || document.createElement('p');
+                    message.id = 'free-response-result';
+                    message.textContent = isCorrect ? 'Correct!' : 'Incorrect';
+                    message.style.color = isCorrect ? 'green' : 'red';
+
+                    document.querySelector('.free-response').appendChild(message);
+                }
+            });
+        </script>
+    </head>
+
+    <body>
+        <div class="header">
+            <h1>Trivia!</h1>
+        </div>
+
+        <div class="container">
+            <div class="section">
+                <h2>Part 1: Multiple Choice </h2>
+                <hr>
+                <h3>What is the approximate ratio of people to sheep in New Zeland?</h3>
+                <div class="parts multiple-choice">
+                    <button class="btn1">6 people per 1 sheep</button>
+                    <button class="btn2">3 people per 1 sheep</button>
+                    <button class="btn3">1 person per 1 sheep</button>
+                    <button class="btn4">1 person per 3 sheep</button>
+                    <button class="btn5">1 person per 6 sheep</button>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Part 2: Free Response</h2>
+                <hr>
+                <h3>In which country is it illigal to own only one guinea pig, as a lone guinea pig might get lonely?</h3>
+                <div class="free-response">
+                    <input type="text" placeholder="answer">
+                    <button class="free-response-btn">Check answer</button>
+                </div>
+            </div>
+        </div>
+    </body>
+
+</html>
